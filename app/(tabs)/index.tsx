@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { FlatList, Text, View, ActivityIndicator, StyleSheet, Pressable, ScrollView } from 'react-native';
-import Slider from '@react-native-community/slider';
 import { supabase } from '@/lib/supabase';
+import Slider from '@react-native-community/slider';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type Dish = {
   id: number;
