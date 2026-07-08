@@ -9,9 +9,9 @@
 # FUEL
 
 **A nutrition-first food discovery app for restaurant chains.**
-Search real menu items by calories, protein, sugar, category and tags — across multiple chains at once — then head out or order. FUEL doesn't handle orders: it's the *decision layer* that comes before Uber Eats.
+Search real menu items by calories, protein, sugar, category and tags across multiple chains at once then head out or order. Note : FUEL doesn't handle orders: it's the *decision layer* that comes before Uber Eats.
 
-Built by [Anaelle Mathé](https://anaelle-mathe.vercel.app/fr) · [LinkedIn](https://www.linkedin.com/in/anaelle-math%C3%A9/)
+Built by [Anaelle Mathé](https://anaelle-mathe.vercel.app/fr) · [LinkedIn](https://www.linkedin.com/in/anaelle-math%C3%A9/) 
 
 </div>
 
@@ -19,11 +19,11 @@ Built by [Anaelle Mathé](https://anaelle-mathe.vercel.app/fr) · [LinkedIn](htt
 
 ## Why I built this
 
-I'm a software development student, and I'd started to feel like everything I made was just asking AI tools to do the work for me. I wanted to rebuild the habit of *understanding what I build* — designing the data model myself, reasoning about trade-offs, and writing the parts that actually teach you something by hand.
+I'm a software development student, and I'd started to feel like everything I made was just asking AI tools to do the work for me. I wanted to rebuild the habit of *understanding what I build* : designing the data model myself, reasoning about trade-offs, and writing the parts that actually teach you something by hand.
 
-FUEL is that exercise. It's a real, working mobile app, but more importantly it's a record of decisions I made and understood: how to model a many-to-many relationship, when to use `OR` vs `AND` filtering logic, why an AI agent must never promise data the database can't deliver, and how to keep an API key off a mobile device.
+FUEL is that exercise. It's a working mobile app (not published), but more importantly it's a record of decisions I made and understood: how to model a many-to-many relationship, how to use databases, when to use `OR` vs `AND` filtering logic, why an AI agent must never promise data the database can't deliver, and how to keep an API key off a mobile device.
 
-The idea itself answers a real gap: plenty of apps *track* what you've eaten, but almost none help you decide **what you can eat right now, near you, under your macro budget**. Chains publish full nutrition data — so a nutrition-first search engine over that data is genuinely useful, and buildable by one person.
+The idea itself answers a real gap: plenty of apps *track* what you've eaten, but almost none help you decide **what you can eat right now, near you, under your macro budget**. Chains publish full nutrition data, so a nutrition-first search engine over that data is genuinely useful, and buildable by one person.
 
 ---
 
@@ -89,12 +89,12 @@ The key idea: **the agent only ever produces the same filters the manual control
 
 Five core tables, designed from scratch:
 
-- `brands` — the chains (one-to-many to dishes)
-- `categories` — dish *form* (burger, sushi…) — one per dish
-- `dishes` — the heart: name, calories, protein, sugar, `brand_id`, `category_id`, `image_url`
-- `tags` — cumulative properties (high_protein, spicy…)
-- `dish_tags` — junction table for the **many-to-many** between dishes and tags (composite primary key `(dish_id, tag_id)`)
-- `favorites` — per-user saved dishes, protected by Row Level Security
+- `brands` : the chains (one-to-many to dishes)
+- `categories` :  dish *form* (burger, sushi…) — one per dish
+- `dishes` :  the heart: name, calories, protein, sugar, `brand_id`, `category_id`, `image_url`
+- `tags` : cumulative properties (high_protein, spicy…)
+- `dish_tags` : junction table for the **many-to-many** between dishes and tags (composite primary key `(dish_id, tag_id)`)
+- `favorites` :  per-user saved dishes, protected by Row Level Security
 
 A design rule I kept returning to: **category is what a dish *is* (exactly one → foreign key on the row); tags are properties it *has* (several → junction table).** That single distinction drove the whole schema, and later the `OR` vs `AND` filter logic.
 
@@ -109,11 +109,11 @@ A design rule I kept returning to: **category is what a dish *is* (exactly one �
 
 These are real problems I hit and reasoned through — not a tutorial I followed:
 
-- **Data integrity over speed.** I caught a bad value in my scraped Subway data (a tuna "sandwich" at 720 cal was actually a Power Bowl) by cross-checking the official PDF. Lesson: never trust a scraped source blindly — verify against the official one when a number looks off.
+- **Data integrity over speed.** I caught a bad value in my scraped Subway data (a tuna "sandwich" at 720 cal was actually a Power Bowl) by cross-checking the official PDF. Lesson: never trust a scraped source blindly; verify against the official one when a number looks off.
 - **Foreign keys constrain deletion order.** Deleting dishes failed while `dish_tags` still referenced them. I learned to delete in dependency order — and why `ON DELETE CASCADE` exists.
 - **Idempotent SQL.** Re-running tag inserts threw duplicate-key errors until I used `ON CONFLICT DO NOTHING`. Now I write inserts to be safely re-runnable.
 - **RLS is a two-way tool.** I first met Row Level Security as "why do my queries return nothing?", then used it deliberately to make sure a user can only ever read their own favorites.
-- **An agent must never outsmart its data.** The AI happily returned a `vegetarian` tag that doesn't exist in my database — which would return zero results. The fix was to constrain the agent to *only* the tags that are actually populated. The agent reflects the data; it never exceeds it.
+- **An agent must never outsmart its data.** The AI happily returned a `vegetarian` tag that doesn't exist in my database; which would return zero results... The fix was to constrain the agent to *only* the tags that are actually populated. The agent reflects the data; it never exceeds it.
 - **Keep secrets off the client.** A mobile app can be inspected, so the Anthropic API key lives in a Supabase Edge Function, never in the app bundle.
 - **Data reconciliation is the real work.** Matching image URLs to dishes across sources with different naming conventions (official PDF vs website) went from a 50% match to 100% by building a rules-based normalizer instead of hand-mapping — with a guard against ambiguous matches so I never linked the wrong image.
 
