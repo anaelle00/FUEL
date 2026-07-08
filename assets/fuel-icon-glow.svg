@@ -1,0 +1,25 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect x="0" y="0" width="1024" height="1024" fill="#1a1714"/>
+    <g fill="#FF5722" filter="url(#glow)">
+      <path d="M250 388 L470 388 L452 432 L232 432 Z"/>
+      <path d="M288 470 L452 470 L434 514 L270 514 Z"/>
+      <path d="M326 552 L416 552 L398 596 L308 596 Z"/>
+      <path d="M548 300 L688 300 L590 680 L450 680 Z"/>
+      <path d="M548 300 L800 300 L782 374 L530 374 Z"/>
+      <path d="M516 470 L712 470 L694 540 L498 540 Z"/>
+    </g>
+  </g>
+</svg>
