@@ -81,7 +81,14 @@ export default function AgentBubble({ onApply }: Props) {
       const { data, error } = await supabase.functions.invoke('search-filters', {
         body: { query: q },
       });
-      if (error) throw error;
+      if (error) {
+        const status = (error as { context?: Response }).context?.status;
+        if (status === 429) {
+          setErrorMsg('Too many requests, try again in a moment.');
+          return;
+        }
+        throw error;
+      }
       onApply(data as AgentFilters);
       setQuery('');
       closePanel();
